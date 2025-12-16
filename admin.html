@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin - Messages</title>
+<style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f0f0f0; }
+    .message { border: 1px solid #ccc; padding: 10px; margin: 10px 0; background: white; }
+    .username { font-weight: bold; color: #ff3b8d; }
+</style>
+</head>
+<body>
+
+<h1>Admin Panel - Sent Messages</h1>
+<div id="messages">Loading...</div>
+
+<script>
+const password = prompt('Enter admin password:');
+
+fetch('/admin/messages', {
+    headers: {
+        'x-admin-password': password
+    }
+})
+.then(res => {
+    if (!res.ok) throw new Error('Unauthorized');
+    return res.json();
+})
+.then(data => {
+    const container = document.getElementById('messages');
+    container.innerHTML = '';
+
+    if (data.length === 0) {
+        container.innerHTML = 'No messages yet.';
+        return;
+    }
+
+    data.forEach(msg => {
+        const div = document.createElement('div');
+        div.className = 'message';
+        div.innerHTML = `
+            <div class="username">${msg.instagramUsername}</div>
+            <div>${msg.message}</div>
+            <small>${new Date(msg.timestamp).toLocaleString()}</small>
+        `;
+        container.appendChild(div);
+    });
+})
+.catch(() => {
+    alert('Wrong password');
+    window.location.href = 'index.html';
+});
+</script>
+
+</body>
+</html>

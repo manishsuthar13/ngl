@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sent</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #ff2f92 0%, #ff7a3c 100%);
+    display: flex;
+    justify-content: center;
+}
+
+.wrapper {
+    width: 390px;
+    padding: 40px 20px;
+    text-align: center;
+}
+
+/* CHECK ICON */
+.check-circle {
+    width: 120px;
+    height: 120px;
+    background: white;
+    border-radius: 50%;
+    margin: 40px auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.check {
+    font-size: 56px;
+    color: #ff3b8d;
+    font-weight: 800;
+}
+
+/* SENT TEXT */
+.sent-text {
+    font-size: 26px;
+    font-weight: 800;
+    color: white;
+    margin-bottom: 30px;
+}
+
+/* FRIENDS */
+.friends {
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 22px;
+}
+
+/* BUTTON */
+.btn {
+    width: 100%;
+    height: 56px;
+    background: black;
+    color: white;
+    border: none;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 22px;
+}
+
+/* SEND ANOTHER */
+.send-another {
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    text-decoration: underline;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="check-circle">
+        <div class="check">✓</div>
+    </div>
+
+    <div class="sent-text">Sent!</div>
+
+    <div class="friends" id="friends">
+        👇 275 friends just tapped the button 👇
+    </div>
+
+    <button class="btn" id="get-btn">Get your own messages!</button>
+
+    <div class="send-another" id="send-another">Send another message</div>
+
+</div>
+
+<script>
+// Elements
+const friends = document.getElementById('friends');
+const getBtn = document.getElementById('get-btn');
+const sendAnother = document.getElementById('send-another');
+
+// Friend count animation: From 275 to 299, every 2-3 seconds
+let friendCount = 275;
+const maxCount = 299;
+const friendInterval = setInterval(() => {
+    if (friendCount < maxCount) {
+        friendCount++;
+        friends.innerHTML = `👇 ${friendCount} friends just tapped the button 👇`;
+    } else {
+        clearInterval(friendInterval);
+    }
+}, Math.random() * 1000 + 2000); // 2-3 seconds
+
+// Get button: Redirect to google.com
+getBtn.addEventListener('click', () => {
+    window.location.href = 'https://google.com';
+});
+
+// Send another message: Redirect to index.html
+sendAnother.addEventListener('click', () => {
+    window.location.href = 'index.html';
+});
+</script>
+
+</body>
+</html>

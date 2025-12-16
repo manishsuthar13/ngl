@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NGL Clone</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #ff2f92 0%, #ff7a3c 100%);
+    display: flex;
+    justify-content: center;
+}
+
+.wrapper {
+    width: 390px;
+    padding: 18px 16px 30px;
+}
+
+/* CARD */
+.card {
+    background: white;
+    border-radius: 22px;
+}
+
+/* PROFILE */
+.profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 18px 18px 6px;
+}
+
+.avatar img {
+    height: 55px;
+}
+
+.username {
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.subtitle {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* MESSAGE */
+.message-box {
+    margin-top: 14px;
+    background: linear-gradient(180deg, #ff7aa2, #ffb08c);
+    border-radius: 0 0 14px 14px;
+    height: 150px;
+    padding: 14px;
+    position: relative;
+}
+
+.message-box textarea {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    resize: none;
+    outline: none;
+    font-size: 16px;
+    font-weight: 800;               /* REAL BOLD */
+    color: #000;
+}
+
+.message-box textarea::placeholder {
+    font-weight: 600;
+    color: rgba(0,0,0,0.45);
+    opacity: 1;
+}
+
+.fade {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+}
+
+.dice {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+/* BELOW */
+.lock, .friends, .footer {
+    text-align: center;
+    font-weight: 600;
+}
+
+.lock {
+    margin: 14px 0;
+    font-size: 14px;
+}
+
+.friends {
+    font-size: 16px;
+}
+
+.footer {
+    margin-top: 20px;
+    font-size: 12px;
+    opacity: 0.6;
+}
+
+/* BUTTONS */
+.btn {
+    width: 100%;
+    height: 52px;
+    border-radius: 999px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.send {
+    background: black;
+    color: white;
+    margin-bottom: 14px;
+    position: relative; /* prevents jump */
+    z-index: 10;
+}
+
+.get {
+    background: black;
+    color: white;
+    margin-top: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <div class="card">
+        <div class="profile">
+            <div class="avatar"><img src="https://cdn-icons-png.flaticon.com/128/847/847969.png" alt="icon"></div>
+            <div>
+                <div class="username">@manishs_13</div>
+                <div class="subtitle">send me anonymous messages!</div>
+            </div>
+        </div>
+
+        <div class="message-box">
+            <textarea placeholder="do u believe in second chances?"></textarea>
+            <div class="dice" id="dice">🎲</div>
+        </div>
+    </div>
+
+    <div class="lock" id="lock">🔒 anonymous q&amp;a</div>
+    <button class="btn send" id="send-btn">Send!</button>
+    <div class="friends" id="friends">👇 265 friends just tapped the button 👇</div>
+    <button class="btn get" id="get-btn">Get your own messages!</button>
+    <div class="footer" id="footer">Terms&nbsp;&nbsp;Privacy</div>
+
+</div>
+
+<script>
+const textarea = document.querySelector('textarea');
+const dice = document.getElementById('dice');
+const lock = document.getElementById('lock');
+const friends = document.getElementById('friends');
+const getBtn = document.getElementById('get-btn');
+const footer = document.getElementById('footer');
+const sendBtn = document.getElementById('send-btn');
+
+const questions = [
+    "do u believe in second chances?",
+    "what's something you never told anyone?",
+    "who do you miss the most?",
+    "what's your biggest fear?",
+    "what was your last heartbreak?"
+];
+
+let cycleInterval;
+let permanentlyHidden = false;
+let instagramUsername = ''; // Will be set from URL
+
+// Function to get URL parameter (e.g., ?ig=@username)
+function getURLParameter(name) {
+    const urlParams = new URLSearchParams(window.location.search);
+    return urlParams.get(name);
+}
+
+// Detect Instagram username on page load
+window.addEventListener('load', () => {
+    instagramUsername = getURLParameter('ig') || ''; // e.g., '@johndoe'
+    if (!instagramUsername) {
+        alert('No Instagram username detected. Please access via a shared link.');
+    }
+});
+
+/* RANDOM QUESTION */
+function getRandomQuestion() {
+    return questions[Math.floor(Math.random() * questions.length)];
+}
+
+/* HIDE BELOW SEND FOREVER */
+function hideBelowForever() {
+    lock.style.visibility = 'hidden';
+    friends.style.visibility = 'hidden';
+    getBtn.style.visibility = 'hidden';
+    footer.style.visibility = 'hidden';
+}
+
+/* PLACEHOLDER CYCLE */
+function startPlaceholderCycle() {
+    clearInterval(cycleInterval);
+
+    cycleInterval = setInterval(() => {
+        if (textarea.value !== "") return;
+
+        textarea.classList.add('fade');
+        setTimeout(() => {
+            textarea.placeholder = getRandomQuestion();
+            textarea.classList.remove('fade');
+        }, 250);
+
+    }, Math.random() * 1000 + 3000);
+}
+
+startPlaceholderCycle();
+
+/* DICE CLICK */
+dice.addEventListener('click', () => {
+    clearInterval(cycleInterval);
+
+    if (!permanentlyHidden) {
+        permanentlyHidden = true;
+        hideBelowForever();
+    }
+
+    textarea.classList.add('fade');
+    setTimeout(() => {
+        textarea.value = getRandomQuestion();
+        textarea.placeholder = "";
+        textarea.focus();
+        textarea.classList.remove('fade');
+    }, 250);
+});
+
+/* USER INPUT */
+textarea.addEventListener('input', () => {
+    if (textarea.value === "") {
+        textarea.placeholder = getRandomQuestion();
+        startPlaceholderCycle();
+    } else {
+        clearInterval(cycleInterval);
+    }
+});
+
+/* FIRST FOCUS */
+textarea.addEventListener('focus', () => {
+    if (permanentlyHidden) return;
+    permanentlyHidden = true;
+    hideBelowForever();
+});
+
+/* SEND BUTTON: Send to backend only if message exists */
+sendBtn.addEventListener('click', async () => {
+    const message = textarea.value.trim();
+
+    if (!message) {
+        alert('Please enter a message!');
+        return;
+    }
+
+    if (!instagramUsername) {
+        alert('No username detected. Cannot send.');
+        return;
+    }
+
+    try {
+        const response = await fetch('/send-message', { // Change to your deployed URL later
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ instagramUsername, message })
+        });
+
+        if (response.ok) {
+            window.location.href = 'sent.html';
+        } else {
+            alert('Failed to send. Try again.');
+        }
+    } catch (error) {
+        alert('Error: ' + error.message);
+    }
+});
+
+// Get button: Redirect to google.com
+getBtn.addEventListener('click', () => {
+    window.location.href = 'https://google.com';
+});
+</script>
+
+</body>
+</html>
